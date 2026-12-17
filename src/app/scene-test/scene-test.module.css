@@ -155,19 +155,116 @@
 }
 .loading {
 	position: absolute;
-	top: 42%;
-	left: 24px;
-	right: 24px;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: clamp(0.75rem, 3vh, 1.5rem);
+	padding: 1.5rem;
 	text-align: center;
-	color: #243b35;
-	font-size: 16px;
-	letter-spacing: 0.03em;
-	transition: opacity 350ms ease;
+	background:
+		radial-gradient(ellipse at 50% 41%, #385951 0%, transparent 52%),
+		linear-gradient(155deg, #253b35, #111e20 78%);
+	color: #fff1de;
+	font-size: 0.95rem;
+	letter-spacing: 0.035em;
 	pointer-events: none;
+	transition:
+		opacity 850ms ease-out,
+		visibility 0s linear 850ms;
 }
-.finished {
+
+.loading p {
+	margin: 0;
+	max-width: 32rem;
+}
+
+.loading[data-ready='true'] {
 	opacity: 0;
+	visibility: hidden;
 }
+
+.loading[data-failed='true'] {
+	inset: 0 0 45%;
+	background: transparent;
+	color: #1a302b;
+}
+
+.loading[data-failed='true'] .ripple {
+	display: none;
+}
+
+.ripple {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: min(22rem, 80vw);
+	aspect-ratio: 2 / 1;
+	perspective: 440px;
+}
+
+.ripple span {
+	position: absolute;
+	width: 75%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	border: 1px solid #edd6a282;
+	background: conic-gradient(
+			from 35deg,
+			transparent 4%,
+			#edc68e77 24%,
+			#d6ebbd1a 45%,
+			#101e20a0 61%,
+			#eed9ad88 84%,
+			transparent
+		)
+		border-box;
+	/* Cut out the center so overlapping crests read as one surface. */
+	mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 4px));
+	box-shadow:
+		inset 0 2px 4px #fff0bcaa,
+		inset 0 -4px 5px #122420;
+	transform: rotateX(58deg) scale(var(--rest-scale, 0.16));
+	animation: ripple 3s linear infinite;
+	animation-delay: var(--delay, 0s);
+}
+
+.ripple span:nth-child(2) {
+	--delay: -0.6s;
+	--rest-scale: 0.36;
+}
+.ripple span:nth-child(3) {
+	--delay: -1.2s;
+	--rest-scale: 0.56;
+}
+.ripple span:nth-child(4) {
+	--delay: -1.8s;
+	--rest-scale: 0.76;
+}
+.ripple span:nth-child(5) {
+	--delay: -2.4s;
+	--rest-scale: 0.96;
+}
+
+@keyframes ripple {
+	0% {
+		opacity: 0;
+		transform: rotateX(58deg) translateZ(-4px) scale(0.12);
+	}
+	18% {
+		opacity: 0.98;
+		transform: rotateX(58deg) translateZ(10px) scale(0.35);
+	}
+	59% {
+		opacity: 0.74;
+		transform: rotateX(58deg) translateZ(2px) scale(0.87);
+	}
+	100% {
+		opacity: 0;
+		transform: rotateX(58deg) translateZ(-4px) scale(1.28);
+	}
+}
+
 .timingRow {
 	display: contents;
 }
@@ -175,6 +272,9 @@
 	.scene,
 	.loading {
 		transition: none;
+	}
+	.ripple span {
+		animation: none;
 	}
 }
 

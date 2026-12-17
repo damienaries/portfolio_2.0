@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import Button from '@/components/ui/Button';
+import detailFoliage from './detailFoliage';
 import StreetJoystick from './StreetJoystick';
 import streetPoints from './street-path.json';
 import styles from './scene-test.module.css';
@@ -60,9 +61,10 @@ export default function SceneCanvas() {
 			renderer = new THREE.WebGLRenderer({ antialias: true });
 		} catch {
 			setLoadFailed(true);
-			setStatus(
-				'The 3D renderer could not start. Check that browser hardware acceleration is enabled.',
-			);
+			const message =
+				'The 3D renderer could not start. Check that browser hardware acceleration is enabled.';
+			setStage(message);
+			setStatus(message);
 			return;
 		}
 
@@ -531,6 +533,9 @@ export default function SceneCanvas() {
 					return;
 				}
 				timings['Decode model and textures'] = performance.now() - parseStart;
+				const foliageStart = performance.now();
+				detailFoliage(gltf.scene);
+				timings['Detail foliage'] = performance.now() - foliageStart;
 				setStage('Setting the evening sky…');
 				await yieldToBrowser();
 				if (disposed) {
@@ -667,8 +672,15 @@ export default function SceneCanvas() {
 				ref={containerRef}
 				style={{ width: '100%', height: '100%' }}
 			/>
-			<div className={`${styles.loading} ${revealed ? styles.finished : ''}`} role="status">
-				{revealed ? 'Neighborhood ready' : stage}
+			<div className={styles.loading} data-ready={revealed} data-failed={loadFailed}>
+				<div className={styles.ripple} aria-hidden="true">
+					<span />
+					<span />
+					<span />
+					<span />
+					<span />
+				</div>
+				<p role="status">{revealed ? 'Neighborhood ready' : stage}</p>
 			</div>
 
 			{(revealed || loadFailed) && (
@@ -748,7 +760,7 @@ export default function SceneCanvas() {
 				</nav>
 			)}
 
-			<details className={styles.metrics}>
+			<details className={styles.metrics} hidden={!revealed && !loadFailed}>
 				<summary>Scene diagnostics</summary>
 				<p role="status">{status}</p>
 				<p>{graphicsInfo}</p>
